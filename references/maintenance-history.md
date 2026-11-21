@@ -1,5 +1,10 @@
 # 维护记录：planning-before-create-skill
 
+## 2026-11-21：硬前置委托 writing-for-agents 与深模块/人机回路词汇对齐
+
+- 文档层写作与修剪规则硬前置委托给 Matt Pocock 的 `writing-for-agents`（含 `SKILL-MECHANICS.md` 的 `disable-model-invocation: true`）；程序性工具下沉对接 `codebase-design` 的 Deep-module CLI 词汇；人机协作审阅指向 `planners-review-core`，并在开源文档中补齐外部仓库链接与归属致谢。
+- 确立中英双语 Leading words（`OKR / Tools / Playbook`、`Deep-module CLI`、`Check-before-prose`、`Non-linear playbook`、`Human-in-the-loop`、`Deprecation sweep`），删除与 `writing-for-agents` 重合的文档写作阐述与 No-ops。
+
 ## 2026-10-20：设计演变的规则归属与退役
 
 - 当前规则由能力所属模块维护，调用方引用；升级时处理旧说明、实现、模板、默认配置与测试中的冲突。

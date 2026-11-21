@@ -92,6 +92,10 @@ git clone https://github.com/thePlannerIvan/planning-before-create-skill.git ~/.
 
 - 纯理论/指导模式**零依赖**直接对话使用；
 - 运行静态体检器 `lint_skill.py` 需要 **Python 3.9+ 与 `PyYAML`**（见 `requirements.txt`）；`scaffold_skill.py` 仅用 Python 标准库。
+- **外部前置与配套 Skill**（均不在本仓库内分发）：
+  - 文档写作、信息分层与 `description` 指针规范：[`writing-for-agents`](https://github.com/mattpocock/skills)（来自 Matt Pocock 开源 Skill 集 `mattpocock/skills`，MIT License，Copyright (c) 2026 Matt Pocock）；
+  - 深模块接口与 CLI 接缝设计：[`codebase-design`](https://github.com/mattpocock/skills/tree/main/skills/engineering/codebase-design)（同上，MIT License，Copyright (c) 2026 Matt Pocock）；
+  - 人机协同审阅面公共接缝：[`planners-review-core`](https://github.com/thePlannerIvan/planners-review-core)（可选配套，实现 `Human-in-the-loop` 审阅闭环）。
 
 ---
 
