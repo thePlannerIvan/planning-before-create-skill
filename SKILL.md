@@ -44,4 +44,4 @@ description: 创建、重构或验收 Skill 的工程设计准则（OKR / Tools 
 | 修改本 Skill 后做黑盒行为回归 | 按 [行为验收](evals/runbook.md) 跑受影响的用例 |
 | 追溯本 Skill 的历史架构裁决 | 查 [维护记录](references/maintenance-history.md) |
 
-大型创作或分析系统需三层架构选型时调用 `creative-skill-architect`；需要人工审阅界面时接入 [`planners-review-core`](https://github.com/thePlannerIvan/planners-review-core)。交付时报告改动项、实测结果与未覆盖边界；发布与多端同步遵循所在仓库的发布门禁。
+需要人工审阅界面时接入 [`planners-review-core`](https://github.com/thePlannerIvan/planners-review-core)。交付时报告改动项、实测结果与未覆盖边界；发布与多端同步遵循所在仓库的发布门禁。
