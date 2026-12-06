@@ -51,7 +51,7 @@ def check_evals(path, warnings=None):
         blob = json.loads(path.read_text(encoding="utf-8"))
     except (ValueError, OSError) as exc:
         return [f"evals JSON 无效：{exc}"]
-    # `cases` 是库内已有的等价写法（planners-bypage / planners-ppt-hell 用它），
+    # `cases` 是库内已有的等价写法（planners-bypage / planners-board 用它），
     # 两种键都接受；形状校验不变。
     cases = (blob.get("evals") or blob.get("cases")) if isinstance(blob, dict) else blob
     # 顶层 judge（模型评分表）本身就是判据：用例只要给出场景，不必逐条重复 must_do。
