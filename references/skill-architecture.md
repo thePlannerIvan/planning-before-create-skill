@@ -1,11 +1,21 @@
 # 模块与工具设计
 
-在需要为 Skill 下沉工具脚本、切分多模块职责或设计跨系统交接时读取。深模块与接缝的完整词汇表见 [`codebase-design` (`mattpocock/skills`)](https://github.com/mattpocock/skills/tree/main/skills/engineering/codebase-design)。
+在需要划分 `OKR / Tools / Playbook` 信息落位、为 Skill 下沉工具脚本、切分多模块职责或设计跨系统交接时读取。深模块与接缝的完整词汇表见 `codebase-design`。
+
+## 三段分工与信息落位（`OKR` / `Tools` / `Playbook`）
+
+三段各管一事、互不复述；每条约束只在它的权威落位出现一次：
+
+| 段落 | 唯一职责 | 落位到别处的内容 |
+|---|---|---|
+| **`OKR`** | 交付产物、真实问题、核心边界与可观察质量底线 | CLI 参数、子命令用法、JSON 字段与步骤细节 |
+| **`Tools`** | 命令入口、用途、调用时机（Seam）与输出消费 | 流程判断规则（归 `Playbook`）；详细参数与必填 Schema（归 CLI `--help` 或按需 `references/`） |
+| **`Playbook`** | 有序步骤、该步必读参考指针、人工停顿确认门、可核验 Completion criteria 与半成品重入 | 全量模板、长 Schema 与低频分支规则（拆入 `references/` 并挂在对应步骤） |
 
 ## 用 Deep Module 封装程序性工作
 
-- **深模块（`Depth` & `Leverage`）**：把 Skill 中固定、高频的程序性工作（数据清洗、排版装配、审阅面启动、门禁校验）收进一个高内聚模块。对外只暴露极窄的 CLI **Interface**，把繁琐校验、格式拼装和容错藏进 **Implementation**。
-- **接缝与契约（`Seam` & `Interface`）**：明确谁提供输入、谁消费输出，以及失败信号（非零退出码 + 可操作的 stderr 诊断）。只在实际存在变化或复用的位置设 Seam；参数与配置细节留给 CLI `--help`（Environment as truth），文档只写用途与调用时机。
+- **深模块（`Depth` & `Leverage`）**：把 Skill 中固定、高频的程序性工作（数据清洗、排版装配、审阅面启动、门禁校验）收进高内聚模块。对外暴露极窄的 CLI **Interface**（一事一令，stdout 出结果，stderr 出诊断，非零退出码表征失败），把繁琐校验、格式拼装和容错藏进 **Implementation**。
+- **接缝与契约（`Seam` & `Interface`）**：明确谁提供输入、谁消费输出，以及失败信号。只在实际存在变化或复用的位置设 Seam；把脚本强制校验的参数与输入 Schema 写进 CLI `--help`（Environment as truth），避免 Agent 靠猜字段反复撞错。
 - **局部性（`Locality`）**：同一确定性规则由代码或配置单一持有；`SKILL.md` 只写调用意图与时机，不把代码逻辑用自然语言复述一遍。
 - **删除测试（`Deletion test`）**：假想删掉该工具或模块——如果复杂度凭空消失，说明它是多余的薄包装（Shallow pass-through），直接删掉；如果复杂度被迫散落回 N 处 Prompt 或调用方，说明它赚回了维护成本。
 - **词表与实现分层**：面向业务与协作的概念沉淀进 `GLOSSARY.md`（按 `domain-modeling` 保持不含实现细节）；脚本内部机制、CLI 选项与模块结构留在代码和本类架构参考中。
