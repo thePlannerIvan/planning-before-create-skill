@@ -17,7 +17,7 @@
 
 ```text
 你的需求（从零建新 Skill / 老 Skill 规则打架重构 / 局部小改不伤主流程）
-  → 1. 先对齐「3+1」四维账本（目标、好坏判据、工具与模型分工、流程路线）
+  → 1. 先对齐 OKR / Tools / Playbook 四个维度（目标、好坏判据、工具与模型分工、流程路线）
   → 2. 只建最小可用版本 / 或留好对照基线后集中删掉失效规则与孤儿引用
   → 3. 一键生成规范骨架，并用只读静态检查器扫描断链、元数据、语法与评测用例
 ```
@@ -87,10 +87,11 @@ pip install -r requirements.txt
 
 *(注意：静态检查通过只代表“包装和结构没缺斤少两”，不运行脚本也不证明业务逻辑好用；业务效果仍需按 `evals/runbook.md` 跑真实样例验收。)*
 
-### 可选外部前置与配套 Skill
+### 外部前置与配套 Skill
 
 - 文档写作、信息分层与 `description` 指针规范：[`writing-for-agents`](https://github.com/mattpocock/skills)（MIT，Copyright (c) 2026 Matt Pocock）
 - 深模块接口与 CLI 接缝设计：[`codebase-design`](https://github.com/mattpocock/skills/tree/main/skills/engineering/codebase-design)（MIT，Copyright (c) 2026 Matt Pocock）
+- 业务领域词表（`GLOSSARY.md`）与架构裁决（`docs/adr/`）：[`domain-modeling`](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling)（MIT，Copyright (c) 2026 Matt Pocock）
 - 人机协同审阅面公共接缝：[`planners-review-core`](https://github.com/thePlannerIvan/planners-review-core)（可选配套）
 
 ### 常用 CLI 与自测
@@ -117,8 +118,7 @@ planning-before-create-skill/
 ├── requirements.txt                  # PyYAML>=6.0,<7
 ├── references/
 │   ├── skill-architecture.md         # 模块边界、接口与删除测试准则
-│   ├── continuous-iteration.md       # 基于真实问题的减法与退役原则
-│   └── maintenance-history.md        # 历史变更记录
+│   └── continuous-iteration.md       # 基于真实问题的减法与退役原则
 ├── scripts/
 │   ├── scaffold_skill.py             # 最小入口脚手架
 │   └── lint_skill.py                 # 只读静态检查器

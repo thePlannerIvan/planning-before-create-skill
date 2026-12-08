@@ -5,9 +5,10 @@
 ## 用 Deep Module 封装程序性工作
 
 - **深模块（`Depth` & `Leverage`）**：把 Skill 中固定、高频的程序性工作（数据清洗、排版装配、审阅面启动、门禁校验）收进一个高内聚模块。对外只暴露极窄的 CLI **Interface**，把繁琐校验、格式拼装和容错藏进 **Implementation**。
-- **接缝与契约（`Seam` & `Interface`）**：明确谁提供输入、谁消费输出，以及失败信号（非零退出码 + 可操作的 stderr 诊断）。只在实际存在变化或复用的位置设 Seam；不在文档里抄写配置与参数细节，留给 CLI `--help`（Environment as truth）。
+- **接缝与契约（`Seam` & `Interface`）**：明确谁提供输入、谁消费输出，以及失败信号（非零退出码 + 可操作的 stderr 诊断）。只在实际存在变化或复用的位置设 Seam；参数与配置细节留给 CLI `--help`（Environment as truth），文档只写用途与调用时机。
 - **局部性（`Locality`）**：同一确定性规则由代码或配置单一持有；`SKILL.md` 只写调用意图与时机，不把代码逻辑用自然语言复述一遍。
 - **删除测试（`Deletion test`）**：假想删掉该工具或模块——如果复杂度凭空消失，说明它是多余的薄包装（Shallow pass-through），直接删掉；如果复杂度被迫散落回 N 处 Prompt 或调用方，说明它赚回了维护成本。
+- **词表与实现分层**：面向业务与协作的概念沉淀进 `GLOSSARY.md`（按 `domain-modeling` 保持不含实现细节）；脚本内部机制、CLI 选项与模块结构留在代码和本类架构参考中。
 
 ## 工具的完成线（Completion Criteria）
 
