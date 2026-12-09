@@ -9,6 +9,16 @@
 
 ---
 
+<p align="center">
+  <a href="https://demyth.info/skills/#planning-before-create-skill" title="在 Planner's Desk 展厅查看完整说明与安装">
+    <img src="https://demyth.info/skills/media/planning-before-create-skill-preview-v1.webp" alt="Planning Before Create Skill 产品交互演示：把一次性 Prompt 炼成可靠 Skill" width="100%" />
+  </a>
+</p>
+
+<p align="center">
+  <em>把一次性 Prompt 炼成可靠 Skill：OKR 边界 · CLI 下沉 · 确定性门禁 · <a href="https://demyth.info/skills/#planning-before-create-skill">在 Planner's Desk 展厅查看完整说明与安装 ↗</a></em>
+</p>
+
 ## 一句话看懂：它帮你做什么
 
 给 AI 写 Skill 最常踩两个坑：要么一拍脑袋堆砌几百条“注意/务必/严禁”，一跑起来条款互相打架；要么把本来该由脚本稳定处理的校验、路径、格式转换全丢给模型碰运气，改一次坏一片。
