@@ -45,9 +45,9 @@
 
 | 你的当下需求 | 用哪个 Skill | 分工 |
 | --- | --- | --- |
-| 从零把业务经验做成 Skill，或重构、瘦身、验收已有 Skill | **本 Skill (`planning-before-create-skill`)** | 负责四维设计准绳、脚本下沉边界与只读静态体检 |
+| 从零把业务经验做成 Skill，或重构、瘦身、验收已有 Skill | **本 Skill (`planning-before-create-skill`)** | 负责四维设计准绳、脚本下沉接缝（Seam）与只读静态体检 |
 | 想先理清一个陌生领域的专业术语与思维导图，还没到写 Skill 的阶段 | [`keywords`](https://github.com/thePlannerIvan/keywords) | 负责梳理领域杠杆词图谱与可复用知识地图 |
-| 新写的 Skill 需要给人类提供“网页点选/修改/框选批注”的审阅交互界面 | 配合 [`planners-review-core`](https://github.com/thePlannerIvan/planners-review-core) | 本 Skill 负责架构设计，审阅页面与双宿主通信交给 `review-core` |
+| 新写的 Skill 需要给人类提供“网页点选/修改/框选批注”的审阅交互界面 | 配合 [`planners-review-core`](https://github.com/thePlannerIvan/planners-review-core) | 本 Skill 负责架构设计，审阅面（Review Surface）与双宿主通信交给 `review-core` |
 
 ---
 
@@ -88,9 +88,9 @@ pip install -r requirements.txt
 ---
 
 <details>
-<summary>开发者说明：CLI 工具、透明边界、目录结构与测试（普通用户可忽略）</summary>
+<summary>开发者说明：CLI 工具、职责接缝、目录结构与测试（普通用户可忽略）</summary>
 
-### 两把独立小工具与透明边界
+### 两把独立小工具与职责接缝
 
 1. **`scripts/scaffold_skill.py`（建最小骨架，仅用 Python 标准库）**：只写规范的 `SKILL.md` 带 YAML frontmatter，若目标目录已存在则拒绝覆写防误伤。
 2. **`scripts/lint_skill.py`（只读零执行体检，需 `PyYAML`）**：**绝对不导入或执行被检查 Skill 里的代码**，可放心扫陌生仓库，检查五类硬问题：YAML 元数据与目录同名性、`SKILL.md` / `references/` / `stages/` / `docs/` 本地链接断链、遗留 `[TODO:...]` 占位符、活动 `.py` 语法编译以及 `evals/evals.json` 结构完整性。
@@ -127,7 +127,7 @@ planning-before-create-skill/
 ├── SKILL.md                          # 共同准则、新建/升级主路与资源路由
 ├── requirements.txt                  # PyYAML>=6.0,<7
 ├── references/
-│   ├── skill-architecture.md         # 模块边界、接口与删除测试准则
+│   ├── skill-architecture.md         # 模块接缝（Seam）、接口与删除测试准则
 │   └── continuous-iteration.md       # 基于真实问题的减法与退役原则
 ├── scripts/
 │   ├── scaffold_skill.py             # 最小入口脚手架
@@ -144,11 +144,11 @@ planning-before-create-skill/
 
 - **许可协议**：以 [AGPL-3.0-only](LICENSE) 发布，允许商业使用；修改版或通过网络提供的服务须公开对应源码。
 - **署名边界**：出处保留在 [NOTICE](NOTICE) 与规范文档中，不强制写入最终客户交付物；品牌与二开要求见 [TRADEMARK.md](TRADEMARK.md)。
-- **商业支持**：团队 Skill 体系梳理、工程护栏定制或闭源商业授权，请联系 `Lawyif@163.com` 或访问 [demyth.info](https://demyth.info)，详见 [COMMERCIAL.md](COMMERCIAL.md)。
+- **商业支持**：团队 Skill 体系梳理、工程门禁定制或闭源商业授权，请联系 `Lawyif@163.com` 或访问 [demyth.info](https://demyth.info)，详见 [COMMERCIAL.md](COMMERCIAL.md)。
 
 ## 相关项目
 
-- [Planners Review Core](https://github.com/thePlannerIvan/planners-review-core) —— 为需要人工审阅的 Skill 提供双宿主审阅界面底座
+- [Planners Review Core](https://github.com/thePlannerIvan/planners-review-core) —— 为需要人工审阅的 Skill 提供双宿主审阅接缝（Review Seam）
 - [Keywords](https://github.com/thePlannerIvan/keywords) —— 陌生领域的杠杆词图谱与交互地图生成器
 
 ## English Summary

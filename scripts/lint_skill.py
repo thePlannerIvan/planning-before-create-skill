@@ -6,11 +6,17 @@ import argparse
 import json
 import re
 import sys
-from pathlib import Path
+import tempfile
+from pathlib import Path, PurePosixPath
 
 SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__",
              "archive", "_archive", "tests", "fixtures", "vendor", "lib"}
 PATH_PATTERN = re.compile(r"(?<![\w/.-])(?:references|scripts|assets|helpers|evals)/[\w./-]+")
+CROSS_SKILL_PATTERN = re.compile(
+    r"(?<![\w/.-])([a-z0-9]+(?:-[a-z0-9]+)+)/((?:references|scripts|assets|helpers|evals)/[\w./-]+|(?:SKILL|GLOSSARY)\.md)"
+)
+MONOREPO_MARKERS = ("GLOSSARY-MAP.md", "PUBLISHING.md", "validate_library.py", ".skills-library-manifest.json")
+CATEGORY_DIR_PATTERN = re.compile(r"\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*")
 PLACEHOLDER = re.compile(r"\[TODO:[^\]\n]*\]")
 
 
@@ -32,14 +38,59 @@ def parse_frontmatter(text):
     return data
 
 
+MARKDOWN_REF_PATTERN = re.compile(
+    r"!?\[[^\]\n]*\]\((<[^>\n]+>(?:\s+[^)\n]+)?|(?:[^()\n]|\([^()\n]*\))+)\)"
+)
+FENCE_OPEN_PATTERN = re.compile(r"^[ \t]{0,3}(`{3,}|~{3,})")
+
+
+def _strip_fenced_code_blocks(text: str) -> str:
+    out = []
+    fence_char = ""
+    fence_len = 0
+    for line in text.splitlines():
+        if not fence_char:
+            m = FENCE_OPEN_PATTERN.match(line)
+            if m:
+                token = m.group(1)
+                fence_char = token[0]
+                fence_len = len(token)
+                continue
+            out.append(line)
+        else:
+            stripped = line.strip()
+            if stripped.startswith(fence_char * fence_len) and set(stripped) == {fence_char}:
+                fence_char = ""
+                fence_len = 0
+    return "\n".join(out)
+
+
+def _strip_code_for_links(text: str) -> str:
+    no_fences = _strip_fenced_code_blocks(text)
+    return re.sub(r"(`+)([\s\S]*?)\1", " ", no_fences)
+
+
+def _clean_markdown_target(raw_target: str) -> str:
+    raw = raw_target.strip()
+    if not raw:
+        return ""
+    if raw.startswith("<") and ">" in raw:
+        target = raw[1 : raw.index(">")].strip()
+    else:
+        target = re.split(r"""\s+(?=["'(])""", raw, maxsplit=1)[0].strip()
+    if not target or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target) or target.startswith(("/", "#")):
+        return ""
+    return target.split("#", 1)[0].split("?", 1)[0].strip()
+
+
 def references(text):
-    """Explicit Markdown links and conventional local paths; not a call graph."""
-    for target in re.findall(r"(?<!!)\[[^\]\n]+\]\(([^)\n]+)\)", text):
-        target = target.strip().strip("<>")
-        if re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:", target) or target.startswith(("/", "#")):
-            continue
-        yield target.split("#", 1)[0], False
-    for target in PATH_PATTERN.findall(text):
+    """Explicit Markdown links/images and conventional local paths; not a call graph."""
+    prose = _strip_code_for_links(text)
+    for raw_target in MARKDOWN_REF_PATTERN.findall(prose):
+        target = _clean_markdown_target(raw_target)
+        if target:
+            yield target, False
+    for target in PATH_PATTERN.findall(_strip_fenced_code_blocks(text)):
         # Generic directory names and patterns are not concrete file references.
         if Path(target).suffix:
             yield target.rstrip("."), True
@@ -106,34 +157,87 @@ def check_evals(path, warnings=None):
     return errors
 
 
-def _library_siblings(root):
-    """同库里的其它 Skill 目录：<lib>/<category>/<skill>。读不到就当没有。"""
-    library = root.parent.parent
-    found = []
-    try:
-        groups = [group for group in library.iterdir() if group.is_dir()]
-    except OSError:
-        return []
-    for group in groups:
-        try:
-            children = [child for child in group.iterdir() if child.is_dir()]
-        except OSError:
+def _extract_cross_skill_link(doc_parent: Path, root: Path, target: str):
+    """Return (other_skill, subpath) only when a relative link escapes `root` into another skill."""
+    inside_parts = list(doc_parent.relative_to(root).parts)
+    outside_parts = []
+    up_count = 0
+    for seg in PurePosixPath(target).parts:
+        if seg in ("", "."):
             continue
-        for child in children:
-            if child != root and (child / "SKILL.md").is_file():
-                found.append(child)
-    return found
-
-
-def _sibling_owner(root, target):
-    probe = Path(target)
-    for sibling in _library_siblings(root):
-        try:
-            if (sibling / probe).exists():
-                return sibling.name
-        except OSError:
-            continue
+        if seg == "..":
+            if inside_parts:
+                inside_parts.pop()
+            elif outside_parts:
+                outside_parts.pop()
+            else:
+                up_count += 1
+        else:
+            if up_count == 0:
+                inside_parts.append(seg)
+            else:
+                outside_parts.append(seg)
+    if up_count == 1 and len(outside_parts) >= 2:
+        return outside_parts[0], "/".join(outside_parts[1:])
+    if up_count == 2 and len(outside_parts) >= 3:
+        return outside_parts[1], "/".join(outside_parts[2:])
     return None
+
+
+def _forbidden_walk_root(candidate: Path) -> bool:
+    try:
+        resolved = candidate.resolve()
+    except OSError:
+        return True
+    if resolved == resolved.parent or resolved.name.startswith("."):
+        return True
+    protected = set()
+    for base in (Path.home(), Path(tempfile.gettempdir())):
+        try:
+            b = base.resolve()
+            protected.add(b)
+            protected.update(b.parents)
+        except OSError:
+            continue
+    return resolved in protected
+
+
+def _is_skill_monorepo(root: Path) -> bool:
+    library = root.parent.parent
+    if _forbidden_walk_root(library):
+        return False
+    if any((library / marker).exists() for marker in MONOREPO_MARKERS):
+        return True
+    return bool(CATEGORY_DIR_PATTERN.fullmatch(root.parent.name))
+
+
+def _sibling_has_file(root: Path, skill_name: str, subpath: str) -> bool:
+    """Only check a named sibling Skill inside a verified flat skills dir or skill monorepo."""
+    if not skill_name or skill_name == root.name or not subpath:
+        return False
+    probe = Path(subpath.rstrip("."))
+    flat_parent = root.parent
+    if not _forbidden_walk_root(flat_parent) and (
+        flat_parent.name == "skills" or (flat_parent / ".skills-library-manifest.json").is_file()
+    ):
+        cand = flat_parent / skill_name
+        if cand != root and (cand / "SKILL.md").is_file() and (cand / probe).exists():
+            return True
+    if not _is_skill_monorepo(root):
+        return False
+    library = root.parent.parent
+    try:
+        groups = [g for g in library.iterdir() if g.is_dir() and not g.name.startswith((".", "_"))]
+    except OSError:
+        return False
+    for group in groups:
+        cand = group / skill_name
+        try:
+            if cand != root and (cand / "SKILL.md").is_file() and (cand / probe).exists():
+                return True
+        except OSError:
+            continue
+    return False
 
 
 def lint_skill(skill_path, warnings=None):
@@ -178,19 +282,24 @@ def lint_skill(skill_path, warnings=None):
         for target, conventional in references(content):
             if not target:
                 continue
+            if not conventional:
+                cross = _extract_cross_skill_link(doc.parent, root, target)
+                if cross and _sibling_has_file(root, cross[0], cross[1]):
+                    # 显式跨 Skill 引用（如 review-core、fact-check 等公共件）记为人工复核提示。
+                    warnings.append(f"{doc.relative_to(root)} 引用的 {target} 不在本 Skill，属 {cross[0]}")
+                    continue
             # Markdown links are relative to their document; bare conventional paths are Skill-root-relative.
             resolved = (root if conventional else doc.parent) / target
             if resolved.exists():
                 continue
-            owner = _sibling_owner(root, target)
-            if owner:
-                # 指向同库另一个 Skill 的文件是这套 Skill 的常态（review-core、source-index 等公共件），
-                # 判成断链会把人骗去「修」一个没有坏的东西。
-                warnings.append(f"{doc.relative_to(root)} 引用的 {target} 不在本 Skill，属 {owner}")
-            elif conventional:
+            if conventional:
                 warnings.append(f"{doc.relative_to(root)} 代码中的路径需核对（可能是示例或外部路径）：{target}")
             else:
                 missing.add(target)
+        for other_skill, subpath in CROSS_SKILL_PATTERN.findall(content):
+            clean_sub = subpath.rstrip(".")
+            if _sibling_has_file(root, other_skill, clean_sub):
+                warnings.append(f"{doc.relative_to(root)} 引用的 {other_skill}/{clean_sub} 不在本 Skill，属 {other_skill}")
         errors.extend(f"{doc.relative_to(root)} 本地引用不存在：{ref}" for ref in sorted(missing))
     for script in sorted(root.rglob("*.py")):
         if not active(script, root):

@@ -7,15 +7,20 @@ import sys
 from pathlib import Path
 
 
-def scaffold(name, desc, category="06-agent-productivity", target_dir=None,
+def scaffold(name, desc, category=None, target_dir=None,
              author="阿祖不看 TVC", email="Lawyif@163.com", website="https://demyth.info"):
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) or len(name) > 64:
         raise ValueError("name 必须是 1–64 字符的小写字母、数字及连接用连字符")
     if not isinstance(desc, str) or not desc.strip():
         raise ValueError("description 不能为空")
-    if not target_dir and not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", category):
+    if not target_dir and category is not None and not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", category):
         raise ValueError("category 必须是单个分类目录名")
-    target = Path(target_dir) if target_dir else Path("02-skills-library") / category / name
+    if target_dir:
+        target = Path(target_dir)
+    elif category:
+        target = Path.cwd() / category / name
+    else:
+        target = Path.cwd() / name
     if target.name != name:
         raise ValueError("输出目录名必须与 name 一致")
     if target.exists() or target.is_symlink():
@@ -49,8 +54,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--name", required=True)
     parser.add_argument("--desc", required=True)
-    parser.add_argument("--category", default="06-agent-productivity")
-    parser.add_argument("--target-dir", help="输出目录；必须不存在且目录名与 name 一致")
+    parser.add_argument("--category", default=None, help="可选的父分类子目录名（未传 --target-dir 时置于当前目录下）")
+    parser.add_argument("--target-dir", help="输出目录（默认 ./<name>）；必须不存在且目录名与 name 一致")
     parser.add_argument("--author", default="阿祖不看 TVC")
     parser.add_argument("--email", default="Lawyif@163.com")
     parser.add_argument("--website", default="https://demyth.info")

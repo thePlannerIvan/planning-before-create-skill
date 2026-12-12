@@ -9,7 +9,7 @@ description: 设计、重构或验收 Skill 的工程架构时使用：规划 OK
 
 **硬前置**：文档写作、指针、信息分层与修剪先加载 `writing-for-agents`（含 `SKILL-MECHANICS.md`）；封装脚本工具先加载 `codebase-design`；建立或校准业务词表先加载 `domain-modeling`。
 
-本 Skill 负责工程架构、工具边界、人机交互闭环、演进退役与行为验收。
+本 Skill 负责工程架构、工具接缝（Seam）、人机交互闭环、演进退役与行为验收。
 
 ## 工程设计准则
 
