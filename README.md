@@ -1,11 +1,11 @@
-# Planning Before Create Skill
+# <img src="assets/planners-desk.svg" width="32" height="32" alt="" /> Planning Before Create Skill
 
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-2563eb)](LICENSE)
 [![Python](https://img.shields.io/badge/python-%3E%3D3.9-3776ab)](https://www.python.org)
 
 **别一上来就写几百行提示词：一套帮你把经验稳妥做成 Skill、给越改越乱的老 Skill 砍掉冲突与死代码、并用零执行静态体检器提前兜底的设计与验收准绳。**
 
-> 作者：阿祖不看 TVC（小红书同名）· [demyth.info](https://demyth.info) · [Lawyif@163.com](mailto:Lawyif@163.com)
+> [Planner’s Desk](https://demyth.info/skills/) · 作者：阿祖不看 TVC（小红书同名）· [demyth.info](https://demyth.info) · [Lawyif@163.com](mailto:Lawyif@163.com)
 
 ---
 
