@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://demyth.info/skills/#planning-before-create-skill" title="在 Planner's Desk 展厅查看完整说明与安装">
-    <img src="https://demyth.info/skills/media/planning-before-create-skill-preview-v1.webp" alt="Planning Before Create Skill 产品交互演示：把一次性 Prompt 炼成可靠 Skill" width="100%" />
+    <img src="https://demyth.info/skills/media/planning-before-create-skill-preview-v4.webp" alt="Planning Before Create Skill 产品交互演示：把一次性 Prompt 炼成可靠 Skill" width="100%" />
   </a>
 </p>
 
