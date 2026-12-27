@@ -3,89 +3,24 @@
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-2563eb)](LICENSE)
 [![Python](https://img.shields.io/badge/python-%3E%3D3.9-3776ab)](https://www.python.org)
 
-**别一上来就写几百行提示词：一套帮你把经验稳妥做成 Skill、给越改越乱的老 Skill 砍掉冲突与死代码、并用零执行静态体检器提前兜底的设计与验收准绳。**
+把重复工作写成可复用的 Skill，分清哪些步骤需要人工确认，哪些可以交给脚本检查。
 
-> [Planner’s Desk](https://demyth.info/skills/) · 作者：阿祖不看 TVC（小红书同名）· [demyth.info](https://demyth.info) · [Lawyif@163.com](mailto:Lawyif@163.com)
+> 用 $planning-before-create-skill 为整理会议纪要设计一个 Skill，先列输入、输出和验收例子。
 
----
+需要 writing-for-agents，设计工具接口和词表时分别用 codebase-design 与 domain-modeling。静态检查需要 Python 3.9+ 和 PyYAML。
 
-<p align="center">
-  <a href="https://demyth.info/skills/#planning-before-create-skill" title="在 Planner's Desk 展厅查看完整说明与安装">
-    <img src="https://demyth.info/skills/media/planning-before-create-skill-preview-v4.webp" alt="Planning Before Create Skill 产品交互演示：把一次性 Prompt 炼成可靠 Skill" width="100%" />
-  </a>
-</p>
+## 安装
 
-<p align="center">
-  <em>把一次性 Prompt 炼成可靠 Skill：OKR 边界 · CLI 下沉 · 确定性门禁 · <a href="https://demyth.info/skills/#planning-before-create-skill">在 Planner's Desk 展厅查看完整说明与安装 ↗</a></em>
-</p>
+> 请在当前项目用 npx skills add 从 github.com/thePlannerIvan 下的同名仓库安装 planning-before-create-skill，确认助手能读取每个 SKILL.md。从 github.com/mattpocock/skills 补装 writing-for-agents、codebase-design 和 domain-modeling。
 
-## 一句话看懂：它帮你做什么
-
-给 AI 写 Skill 最常踩两个坑：要么一拍脑袋堆砌几百条“注意/务必/严禁”，一跑起来条款互相打架；要么把本来该由脚本稳定处理的校验、路径、格式转换全丢给模型碰运气，改一次坏一片。
-
-**Planning Before Create Skill** 让模型在写或改 Skill 之前先对齐四维清单，并配了两把即装即用的机械小工具：
-
-```text
-你的需求（从零建新 Skill / 老 Skill 规则打架重构 / 局部小改不伤主流程）
-  → 1. 先对齐 OKR / Tools / Playbook 四个维度（目标、好坏判据、工具与模型分工、流程路线）
-  → 2. 只建最小可用版本 / 或留好对照基线后集中删掉失效规则与孤儿引用
-  → 3. 一键生成规范骨架，并用只读静态检查器扫描断链、元数据、语法与评测用例
-```
-
-| 维度 | 它在问什么（白话） | 没想清会怎么翻车 |
-| --- | --- | --- |
-| **O · 目标** | 这个 Skill 解决什么真实问题、交付给谁用？ | 适用边界飘忽，模型什么请求都往里硬接 |
-| **KR · 判据** | 拿到手长什么样算好？哪些典型偷懒算失败？ | 自检只会喊“已完成”，产出半成品充数 |
-| **Tools · 工具** | 哪段靠机械脚本确定性执行，哪段留给专业判断？ | 模型手工拼 JSON/数行数频繁出错，或工具写死审美判断 |
-| **Playbook · 路线** | 输入到交付有哪几步先后依赖、在哪交人审、怎么接下一棒？ | 多步协作失序，改完一处全流程不知回到哪重来 |
-
----
-
-## 什么时候选我 vs 选别的 Skill
-
-| 你的当下需求 | 用哪个 Skill | 分工 |
-| --- | --- | --- |
-| 从零把业务经验做成 Skill，或重构、瘦身、验收已有 Skill | **本 Skill (`planning-before-create-skill`)** | 负责四维设计准绳、脚本下沉接缝（Seam）与只读静态体检 |
-| 想先理清一个陌生领域的专业术语与思维导图，还没到写 Skill 的阶段 | [`keywords`](https://github.com/thePlannerIvan/keywords) | 负责梳理领域杠杆词图谱与可复用知识地图 |
-| 新写的 Skill 需要给人类提供“网页点选/修改/框选批注”的审阅交互界面 | 配合 [`planners-review-core`](https://github.com/thePlannerIvan/planners-review-core) | 本 Skill 负责架构设计，审阅面（Review Surface）与双宿主通信交给 `review-core` |
-
----
-
-## 30 秒上手与安装
-
-### 方式一：通用 Agent 平台（Claude Code / Codex / Antigravity / Cursor，零插件即用）
-
-**安装提示词（直接发给你的 Agent）**：
-
-```text
-请帮我安装 planning-before-create-skill：使用 npx skills add 安装 https://github.com/thePlannerIvan/planning-before-create-skill，并按 requirements.txt 安装 PyYAML 供静态检查工具使用。
-```
-
-或自己手动在终端运行（纯对话设计模式零依赖；运行静态检查脚本需 Python 3.9+ 与 `PyYAML`）：
-
-```bash
+```sh
 npx skills add https://github.com/thePlannerIvan/planning-before-create-skill --skill planning-before-create-skill -y
-pip install -r requirements.txt
+npx skills add https://github.com/mattpocock/skills --skill writing-for-agents codebase-design domain-modeling -y
 ```
 
-### 方式二：DSH（DeepSeek Harness 桌面端）用户
+从项目目录运行，需要 npx。若助手未识别名称，核对安装位置并新开会话。DeepSeek Harness 用户可在 [Planners Form](https://github.com/thePlannerIvan/planners-form) 勾选本工具。三项外部前置工具需按上方命令另装。
 
-如果你使用 DeepSeek Harness（DSH），可以通过一键安装器 [Planners Form](https://github.com/thePlannerIvan/planners-form) 在设置页勾选安装 `planning-before-create-skill`；本 Skill 不依赖任何侧栏插件，在各平台使用体验一致。
-
-### 装完怎么对 AI 开口？（直接复制）
-
-- **从零新建一个 Skill**：
-  ```text
-  用 $planning-before-create-skill 帮我把「客户深访纪要提炼法」做成一个 Skill：
-  先跟我对齐目标、好坏判据、哪些机械活该写成脚本，再给我做出最小可用版本跑通一个样例。
-  ```
-- **给越来越笨重的老 Skill 瘦身解冲突**：
-  ```text
-  用 $planning-before-create-skill 帮我诊断这个 Skill：
-  最近新增了几条规范后规则开始互相打架，请找出根因，清理被替代的废文件并给出精简重构方案。
-  ```
-
----
+[Planner’s Desk](https://demyth.info/skills/#planning-before-create-skill) · 阿祖不看 TVC · [demyth.info](https://demyth.info) · [Lawyif@163.com](mailto:Lawyif@163.com)
 
 <details>
 <summary>开发者说明：CLI 工具、职责接缝、目录结构与测试（普通用户可忽略）</summary>
