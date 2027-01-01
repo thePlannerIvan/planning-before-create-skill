@@ -9,6 +9,18 @@
 
 需要 writing-for-agents，设计工具接口和词表时分别用 codebase-design 与 domain-modeling。静态检查需要 Python 3.9+ 和 PyYAML。
 
+## 接入工作台
+
+以 Core 自带的示例为起点，保留页面自己的业务逻辑。用 DSH 的 review_open 或在原对话执行 `node "<Core>/scripts/review-host.mjs" open "<surface>/review-surface.json" --bind-origin --no-open` 并展示返回的地址。每次正式提交生成一个新编号，写入和唤醒共用编号。
+
+```js
+const submissionId = crypto.randomUUID()
+const saved = await bridge.write(payload, { submissionId })
+if (saved.ok) await bridge.wake({ submissionId, unit: "draft-1" })
+```
+
+草稿只暂存。核对原对话认领、产物变化和同批完成回执。无绑定时提供可复制的反馈，结果不明时保留编号供核对，避免重复发送。
+
 ## 安装
 
 > 请在当前项目用 npx skills add 从 github.com/thePlannerIvan 下的同名仓库安装 planning-before-create-skill，确认助手能读取每个 SKILL.md。从 github.com/mattpocock/skills 补装 writing-for-agents、codebase-design 和 domain-modeling。
@@ -83,7 +95,7 @@ planning-before-create-skill/
 
 ## 相关项目
 
-- [Planners Review Core](https://github.com/thePlannerIvan/planners-review-core) —— 为需要人工审阅的 Skill 提供双宿主审阅接缝（Review Seam）
+- [Planners Review Core](https://github.com/thePlannerIvan/planners-review-core) —— 为需要人工审阅的 Skill 提供桌面原对话反馈与处理回执。静态 HTML 另配 [Planners Annotate](https://github.com/thePlannerIvan/planners-annotate)
 - [Keywords](https://github.com/thePlannerIvan/keywords) —— 陌生领域的杠杆词图谱与交互地图生成器
 
 ## English Summary

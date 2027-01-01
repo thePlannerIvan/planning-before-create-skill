@@ -22,7 +22,7 @@ description: 设计、重构或验收 Skill 的工程架构时使用：规划 OK
   - Skill 拥有 `GLOSSARY.md` 时，业务词以 `GLOSSARY.md` 为唯一真源，`SKILL.md` 与参考文档严格与之对齐；仅在多 Skill 仓库中，跨 Skill 共享词同步对齐库级 `GLOSSARY-MAP.md`。
 - **判断与工具分工（`Judgment vs. Deep-module CLI`）**：领域判断、权衡与启发式规则留给模型；高频重复或容易漂移的程序性工作（格式转换、状态装配、页面生成、确定性校验）按 `codebase-design` 下沉为 **Deep-module CLI**，模块切分、接缝与完成线见 [模块与工具设计](references/skill-architecture.md)。
 - **检查先于叮嘱（`Check-before-prose`）**：同一纠正出现第二次，先写成确定性检查（`check`），或收紧 Interface 直接去掉错误选项；无法机械判断的语义规则才留在正文里。每个项目收束为一条 `check` 命令，报清「错在哪、怎么改」；会误报又无人维护的检查直接删除。
-- **人机回路（`Human-in-the-loop`）**：需要人直接编辑、取舍或拍板的工作，设计清晰审阅交互并封装为工具（可复用 `planners-review-core`），在 Playbook 中跑通四步闭环：生成并打开审阅界面 → 人编辑、批注或拍板 → 反馈回到对话 → 模型更新同一产物并继续审阅，并在需人工拍板的步骤明确停顿等待确认。
+- **人机回路（`Human-in-the-loop`）**：需要人直接编辑、取舍或拍板的工作，设计清晰审阅交互并封装为工具（工作台复用 `planners-review-core`，独立 HTML 批注选装 `planners-annotate`），在 Playbook 中跑通四步闭环：生成并打开审阅界面 → 人编辑、批注或拍板 → 反馈回到对话 → 模型更新同一产物并继续审阅，并在需人工拍板的步骤明确停顿等待确认。
 - **对齐与实测验收（`Verify by artifact`）**：先读现有材料，只追问影响结果的缺口；已有明确授权直接执行。以真实输入跑出的产物、CLI 退出码和行为用例判定完成。
 
 ## 新建 Skill
